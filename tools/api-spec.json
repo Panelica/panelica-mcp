@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "panel_version": "1.0.607",
+  "panel_version": "1.0.621",
   "title": "Panelica External API",
   "description": "HMAC-SHA256 authenticated REST API for server management and integrations",
   "base_url": "https://<your-panel>:8443/api/external/v1",
@@ -102,7 +102,7 @@
       "name": "Docker",
       "description": "Docker management endpoints",
       "icon": "ri-checkbox-blank-circle-line",
-      "count": 13
+      "count": 14
     },
     {
       "name": "Domains",
@@ -204,7 +204,7 @@
       "name": "Notifications",
       "description": "Notification management",
       "icon": "ri-notification-3-line",
-      "count": 4
+      "count": 5
     },
     {
       "name": "PHP",
@@ -330,13 +330,13 @@
       "name": "Webhooks",
       "description": "Webhook configuration and testing",
       "icon": "ri-webhook-line",
-      "count": 6
+      "count": 7
     },
     {
       "name": "WordPress",
       "description": "WordPress management endpoints",
       "icon": "ri-checkbox-blank-circle-line",
-      "count": 7
+      "count": 34
     }
   ],
   "endpoints": [
@@ -14167,6 +14167,205 @@
     },
     {
       "method": "GET",
+      "path": "/v1/docker/owners",
+      "category": "Docker",
+      "summary": "List container owners",
+      "description": "The accounts a container may belong to: active accounts with the USER role that the key can see. Use the id as owner_user_id when provisioning; a ROOT key may also omit it, which creates a container with no owner and no plan limits.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "docker:read"
+        ]
+      },
+      "response": {
+        "status_code": 200,
+        "data_type": "array",
+        "fields": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": false
+          },
+          {
+            "name": "username",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "full_name",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "phone",
+            "type": "string",
+            "required": false,
+            "description": "Contact information the account owner may record"
+          },
+          {
+            "name": "role",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "two_factor_enabled",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "name": "password_strength_score",
+            "type": "integer",
+            "required": false,
+            "description": "0-100 score"
+          },
+          {
+            "name": "avatar",
+            "type": "string",
+            "required": false,
+            "description": "Path to avatar image"
+          },
+          {
+            "name": "ui_preferences",
+            "type": "string",
+            "required": false,
+            "description": "Per-user UI settings (dashboard chart style, etc.) as a raw JSON object"
+          },
+          {
+            "name": "created_by",
+            "type": "uuid",
+            "required": false
+          },
+          {
+            "name": "parent_user_id",
+            "type": "uuid",
+            "required": false,
+            "description": "RESELLER → USER hierarchy"
+          },
+          {
+            "name": "plan_id",
+            "type": "uuid",
+            "required": false
+          },
+          {
+            "name": "system_username",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "home_directory",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "server_id",
+            "type": "uuid",
+            "required": false,
+            "description": "Multi-Server Infrastructure (Migration 000111) NULL = local server (backward compatible), UUID = remote server"
+          },
+          {
+            "name": "bandwidth_bonus_mb",
+            "type": "integer",
+            "required": false,
+            "description": "Bandwidth Bonus & Warning (Migration 000172) ROOT can add extra bandwidth to users beyond their plan limit"
+          },
+          {
+            "name": "bandwidth_warning_80_sent_at",
+            "type": "string",
+            "required": false,
+            "description": "FIX (2026-01-24): Explicit column name needed because GORM doesn't add underscore before numbers"
+          },
+          {
+            "name": "bandwidth_warning_90_sent_at",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "created_at",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "updated_at",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "sessions",
+            "type": "array",
+            "required": false,
+            "description": "Virtual fields (not stored in DB)"
+          },
+          {
+            "name": "refresh_tokens",
+            "type": "array",
+            "required": false
+          },
+          {
+            "name": "plan",
+            "type": "object",
+            "required": false
+          },
+          {
+            "name": "ip_addresses",
+            "type": "array",
+            "required": false
+          }
+        ],
+        "keys": [
+          "success"
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/v1/docker/ports",
       "category": "Docker",
       "summary": "List owned host ports",
@@ -25088,6 +25287,16 @@
           "ftp:read"
         ]
       },
+      "request": {
+        "query_params": [
+          {
+            "name": "user_id",
+            "type": "string",
+            "required": false,
+            "description": "ID of the user — obtain it from GET /v1/accounts"
+          }
+        ]
+      },
       "response": {
         "status_code": 200,
         "data_type": "array",
@@ -25156,6 +25365,12 @@
             "name": "status",
             "type": "string",
             "required": false
+          },
+          {
+            "name": "owner_suspended",
+            "type": "boolean",
+            "required": false,
+            "description": "True while this account is blocked because its owning user is suspended"
           },
           {
             "name": "created_by",
@@ -25509,6 +25724,12 @@
             "required": false
           },
           {
+            "name": "owner_suspended",
+            "type": "boolean",
+            "required": false,
+            "description": "True while this account is blocked because its owning user is suspended"
+          },
+          {
             "name": "created_by",
             "type": "uuid",
             "required": false,
@@ -25708,6 +25929,12 @@
             "name": "status",
             "type": "string",
             "required": false
+          },
+          {
+            "name": "owner_suspended",
+            "type": "boolean",
+            "required": false,
+            "description": "True while this account is blocked because its owning user is suspended"
           },
           {
             "name": "created_by",
@@ -46616,7 +46843,6 @@
       "path": "/v1/notifications",
       "category": "Notifications",
       "summary": "Get notifications",
-      "description": "Lists the caller's in-app notifications.",
       "auth": {
         "required": true,
         "type": "hmac"
@@ -46819,6 +47045,103 @@
     },
     {
       "method": "POST",
+      "path": "/v1/notifications",
+      "category": "Notifications",
+      "summary": "Create a notification",
+      "description": "Puts a message in the operator's notification centre. For integrations and plugins that need to report something. ROOT key only; severity is one of low, medium, high, critical.",
+      "auth": {
+        "required": true,
+        "type": "hmac"
+      },
+      "request": {
+        "body": {
+          "content_type": "application/json",
+          "required": false,
+          "fields": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "severity",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "event_type",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "action_url",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "action_label",
+              "type": "string",
+              "required": false
+            }
+          ]
+        }
+      },
+      "response": {
+        "status_code": 200,
+        "data_type": "object",
+        "fields": [
+          {
+            "name": "id",
+            "type": "any",
+            "required": false
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
       "path": "/v1/notifications/{id}/read",
       "category": "Notifications",
       "summary": "Mark notification read",
@@ -46895,12 +47218,16 @@
       "path": "/v1/notifications/archive-all",
       "category": "Notifications",
       "summary": "Archive all read/unread notifications (optional filter)",
+      "description": "Archives every notification matching the optional filter.",
       "auth": {
         "required": true,
-        "type": "hmac",
-        "scopes": [
-          "*:*"
-        ]
+        "type": "hmac"
+      },
+      "request": {
+        "body": {
+          "content_type": "none",
+          "required": false
+        }
       },
       "errors": [
         {
@@ -46945,12 +47272,16 @@
       "path": "/v1/notifications/delete-all",
       "category": "Notifications",
       "summary": "Delete all notifications (optional status/category filter)",
+      "description": "Soft-deletes every notification matching the optional filter.",
       "auth": {
         "required": true,
-        "type": "hmac",
-        "scopes": [
-          "*:*"
-        ]
+        "type": "hmac"
+      },
+      "request": {
+        "body": {
+          "content_type": "none",
+          "required": false
+        }
       },
       "errors": [
         {
@@ -51756,6 +52087,7 @@
       "path": "/v1/python/versions/{major}/update",
       "category": "Python Apps",
       "summary": "Update Python series to its newest patch",
+      "description": "Moves an installed Python series to its newest patch, then restarts the running apps on that series so they run the new interpreter.",
       "auth": {
         "required": true,
         "type": "hmac",
@@ -51770,6 +52102,49 @@
             "type": "string",
             "required": true
           }
+        ],
+        "body": {
+          "content_type": "none",
+          "required": false
+        }
+      },
+      "response": {
+        "status_code": 200,
+        "data_type": "object",
+        "fields": [
+          {
+            "name": "major",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "from",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "to",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "updated",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "name": "restarted",
+            "type": "array",
+            "required": false
+          },
+          {
+            "name": "restart_failed",
+            "type": "array",
+            "required": false
+          }
+        ],
+        "keys": [
+          "success"
         ]
       },
       "errors": [
@@ -61893,6 +62268,73 @@
     },
     {
       "method": "GET",
+      "path": "/v1/webhooks/events",
+      "category": "Webhooks",
+      "summary": "List subscribable webhook events (the catalogue, grouped)",
+      "description": "Returns the subscribable events, grouped, as the panel's own page sees them.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "webhooks:read"
+        ]
+      },
+      "response": {
+        "status_code": 200,
+        "data_type": "object",
+        "fields": [
+          {
+            "name": "categories",
+            "type": "array",
+            "required": false
+          },
+          {
+            "name": "total",
+            "type": "integer",
+            "required": false
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/v1/wordpress",
       "category": "WordPress",
       "summary": "List wordpress",
@@ -61901,8 +62343,11 @@
         "required": true,
         "type": "hmac",
         "scopes": [
+          "wordpress:read",
+          "wordpress:*",
           "accounts:read"
-        ]
+        ],
+        "scope_rule": "one of wordpress:read, wordpress:*, accounts:read"
       },
       "request": {
         "query_params": [
@@ -62148,6 +62593,78 @@
       ]
     },
     {
+      "method": "GET",
+      "path": "/v1/wordpress/{id}",
+      "category": "WordPress",
+      "summary": "Get one installation",
+      "description": "The installation record: domain, path, version, admin user and status.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:read",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:read, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
       "method": "POST",
       "path": "/v1/wordpress/{id}/auto-login",
       "category": "WordPress",
@@ -62157,8 +62674,11 @@
         "required": true,
         "type": "hmac",
         "scopes": [
+          "wordpress:write",
+          "wordpress:*",
           "accounts:read"
-        ]
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
       },
       "request": {
         "path_params": [
@@ -62243,8 +62763,11 @@
         "required": true,
         "type": "hmac",
         "scopes": [
+          "wordpress:write",
+          "wordpress:*",
           "accounts:read"
-        ]
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
       },
       "request": {
         "path_params": [
@@ -62329,8 +62852,11 @@
         "required": true,
         "type": "hmac",
         "scopes": [
+          "wordpress:read",
+          "wordpress:*",
           "accounts:read"
-        ]
+        ],
+        "scope_rule": "one of wordpress:read, wordpress:*, accounts:read"
       },
       "request": {
         "path_params": [
@@ -62411,8 +62937,11 @@
         "required": true,
         "type": "hmac",
         "scopes": [
+          "wordpress:write",
+          "wordpress:*",
           "accounts:read"
-        ]
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
       },
       "request": {
         "path_params": [
@@ -62505,6 +63034,2007 @@
     },
     {
       "method": "POST",
+      "path": "/v1/wordpress/{id}/cache/disable",
+      "category": "WordPress",
+      "summary": "Turn the cache off",
+      "description": "WordPressCacheDisable.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:write",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ],
+        "body": {
+          "content_type": "none",
+          "required": false
+        }
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/wordpress/{id}/cache/enable",
+      "category": "WordPress",
+      "summary": "Turn the cache on",
+      "description": "WordPressCacheEnable.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:write",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ],
+        "body": {
+          "content_type": "none",
+          "required": false
+        }
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/wordpress/{id}/cache/flush",
+      "category": "WordPress",
+      "summary": "Flush the cache",
+      "description": "WordPressCacheFlush.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:write",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ],
+        "body": {
+          "content_type": "none",
+          "required": false
+        }
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/wordpress/{id}/cache/stats",
+      "category": "WordPress",
+      "summary": "Cache statistics",
+      "description": "Whether page and object cache are on, and their current figures.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:read",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:read, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/wordpress/{id}/core-update",
+      "category": "WordPress",
+      "summary": "Check for a core update",
+      "description": "Whether a WordPress core update is available, and which version.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:read",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:read, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/wordpress/{id}/fix-permissions",
+      "category": "WordPress",
+      "summary": "Fix file permissions",
+      "description": "Puts the installation's files and directories back to the modes WordPress expects.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:write",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ],
+        "body": {
+          "content_type": "none",
+          "required": false
+        }
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/wordpress/{id}/freeze-status",
+      "category": "WordPress",
+      "summary": "Freeze status",
+      "description": "Whether the installation is frozen (read-only on disk).",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:read",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:read, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/wordpress/{id}/plugins",
+      "category": "WordPress",
+      "summary": "List installed plugins",
+      "description": "Every plugin with its version, whether it is active and whether an update is waiting.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:read",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:read, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/wordpress/{id}/plugins",
+      "category": "WordPress",
+      "summary": "Install a plugin",
+      "description": "Installs a plugin from the WordPress.org directory, optionally activating it.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:write",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ],
+        "body": {
+          "content_type": "application/json",
+          "required": true,
+          "fields": [
+            {
+              "name": "slug",
+              "type": "string",
+              "required": true,
+              "description": "Directory slug on WordPress.org"
+            },
+            {
+              "name": "activate",
+              "type": "boolean",
+              "required": false,
+              "description": "Activate right after installing"
+            }
+          ],
+          "example": {
+            "activate": true,
+            "slug": "wordfence"
+          }
+        }
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/wordpress/{id}/plugins/{slug}",
+      "category": "WordPress",
+      "summary": "Delete a plugin",
+      "description": "Removes the plugin and its files from the installation.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:write",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "required": true,
+            "description": "Plugin or theme slug"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/wordpress/{id}/plugins/{slug}/activate",
+      "category": "WordPress",
+      "summary": "Activate a plugin",
+      "description": "WordPressActivatePlugin.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:write",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "required": true,
+            "description": "Plugin or theme slug"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ],
+        "body": {
+          "content_type": "none",
+          "required": false
+        }
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/wordpress/{id}/plugins/{slug}/deactivate",
+      "category": "WordPress",
+      "summary": "Deactivate a plugin",
+      "description": "WordPressDeactivatePlugin.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:write",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "required": true,
+            "description": "Plugin or theme slug"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ],
+        "body": {
+          "content_type": "none",
+          "required": false
+        }
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/wordpress/{id}/plugins/{slug}/update",
+      "category": "WordPress",
+      "summary": "Update one plugin",
+      "description": "WordPressUpdateOnePlugin.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:write",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "required": true,
+            "description": "Plugin or theme slug"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ],
+        "body": {
+          "content_type": "none",
+          "required": false
+        }
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/wordpress/{id}/plugins/update-all",
+      "category": "WordPress",
+      "summary": "Update every plugin",
+      "description": "Updates every plugin that has an update waiting and returns the command output.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:write",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ],
+        "body": {
+          "content_type": "none",
+          "required": false
+        }
+      },
+      "response": {
+        "status_code": 200,
+        "data_type": "object",
+        "fields": [
+          {
+            "name": "output",
+            "type": "string",
+            "required": false
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/wordpress/{id}/security/hardening",
+      "category": "WordPress",
+      "summary": "Hardening status",
+      "description": "Which hardening measures are in place on the installation.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:read",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:read, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/wordpress/{id}/security/hardening",
+      "category": "WordPress",
+      "summary": "Apply a hardening measure",
+      "description": "Turns one hardening measure on or off. The measure is named by the same key the hardening status reports.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:write",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ],
+        "body": {
+          "content_type": "application/json",
+          "required": true,
+          "fields": [
+            {
+              "name": "action",
+              "type": "string",
+              "required": true,
+              "description": "Measure key, e.g. file_editor"
+            },
+            {
+              "name": "enable",
+              "type": "boolean",
+              "required": true
+            }
+          ],
+          "example": {
+            "action": "file_editor",
+            "enable": true
+          }
+        }
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/wordpress/{id}/security/login-attempts",
+      "category": "WordPress",
+      "summary": "Recent login attempts",
+      "description": "wp-admin login attempts, successful and failed, with the address they came from.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:read",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:read, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          },
+          {
+            "name": "days",
+            "type": "integer",
+            "required": false,
+            "description": "How far back (default 7)"
+          },
+          {
+            "name": "page",
+            "type": "integer",
+            "required": false
+          },
+          {
+            "name": "per_page",
+            "type": "integer",
+            "required": false,
+            "description": "Up to 200 (default 50)"
+          },
+          {
+            "name": "search",
+            "type": "string",
+            "required": false
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/wordpress/{id}/security/scan",
+      "category": "WordPress",
+      "summary": "Run the security scan",
+      "description": "Core and plugin integrity plus suspicious files. Changes nothing on the site, but it walks the installation, so call it on demand rather than on every page load. Pass full=true for the deeper pass.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:read",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:read, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          },
+          {
+            "name": "full",
+            "type": "boolean",
+            "required": false,
+            "description": "Deeper scan"
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/wordpress/{id}/security/users",
+      "category": "WordPress",
+      "summary": "List WordPress users",
+      "description": "The users of the WordPress site with their roles. No password material is returned.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:read",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:read, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/wordpress/{id}/themes",
+      "category": "WordPress",
+      "summary": "List installed themes",
+      "description": "Every theme with its version, whether it is active and whether an update is waiting.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:read",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:read, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/wordpress/{id}/themes",
+      "category": "WordPress",
+      "summary": "Install a theme",
+      "description": "Installs a theme from the WordPress.org directory, optionally activating it.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:write",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ],
+        "body": {
+          "content_type": "application/json",
+          "required": true,
+          "fields": [
+            {
+              "name": "slug",
+              "type": "string",
+              "required": true,
+              "description": "Directory slug on WordPress.org"
+            },
+            {
+              "name": "activate",
+              "type": "boolean",
+              "required": false,
+              "description": "Activate right after installing"
+            }
+          ],
+          "example": {
+            "activate": true,
+            "slug": "wordfence"
+          }
+        }
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/wordpress/{id}/themes/{slug}",
+      "category": "WordPress",
+      "summary": "Delete a theme",
+      "description": "Removes the theme and its files from the installation.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:write",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "required": true,
+            "description": "Plugin or theme slug"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/wordpress/{id}/themes/{slug}/activate",
+      "category": "WordPress",
+      "summary": "Activate a theme",
+      "description": "WordPressActivateTheme.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:write",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "required": true,
+            "description": "Plugin or theme slug"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ],
+        "body": {
+          "content_type": "none",
+          "required": false
+        }
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/wordpress/{id}/themes/{slug}/update",
+      "category": "WordPress",
+      "summary": "Update one theme",
+      "description": "WordPressUpdateOneTheme.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:write",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "required": true,
+            "description": "Plugin or theme slug"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ],
+        "body": {
+          "content_type": "none",
+          "required": false
+        }
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/wordpress/{id}/themes/update-all",
+      "category": "WordPress",
+      "summary": "Update every theme",
+      "description": "Updates every theme that has an update waiting and returns the command output.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:write",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+          }
+        ],
+        "query_params": [
+          {
+            "name": "account_id",
+            "type": "uuid",
+            "required": true,
+            "description": "The account that owns the installation"
+          }
+        ],
+        "body": {
+          "content_type": "none",
+          "required": false
+        }
+      },
+      "response": {
+        "status_code": 200,
+        "data_type": "object",
+        "fields": [
+          {
+            "name": "output",
+            "type": "string",
+            "required": false
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
       "path": "/v1/wordpress/{id}/update-core",
       "category": "WordPress",
       "summary": "Create update core",
@@ -62513,8 +65043,11 @@
         "required": true,
         "type": "hmac",
         "scopes": [
+          "wordpress:write",
+          "wordpress:*",
           "accounts:read"
-        ]
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
       },
       "request": {
         "path_params": [
@@ -62600,8 +65133,11 @@
         "required": true,
         "type": "hmac",
         "scopes": [
+          "wordpress:write",
+          "wordpress:*",
           "accounts:read"
-        ]
+        ],
+        "scope_rule": "one of wordpress:write, wordpress:*, accounts:read"
       },
       "request": {
         "path_params": [
@@ -62676,7 +65212,61 @@
           "description": "Internal server error"
         }
       ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/wordpress/php-versions",
+      "category": "WordPress",
+      "summary": "List PHP versions for WordPress",
+      "description": "The PHP versions a WordPress site on this server can run on.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "wordpress:read",
+          "wordpress:*",
+          "accounts:read"
+        ],
+        "scope_rule": "one of wordpress:read, wordpress:*, accounts:read"
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
     }
   ],
-  "total_count": 494
+  "total_count": 524
 }

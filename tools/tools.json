@@ -9133,6 +9133,166 @@
     }
   },
   {
+    "name": "panelica_docker_get_v1_docker_owners",
+    "description": "The accounts a container may belong to: active accounts with the USER role that the key can see. Use the id as owner_user_id when provisioning; a ROOT key may also omit it, which creates a container with no owner and no plan limits.\n\nHTTP: GET /v1/docker/owners\nCategory: Docker\nRequired scopes: docker:read\nReturns: {status, data: array of {id, username, email, full_name, phone, role, status, two_factor_enabled, password_strength_score, avatar, ui_preferences, created_by, … (+14 more)}, success}\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "_limit": {
+          "type": "integer",
+          "description": "Keep only the first N items of the returned list (applied by this MCP server, not the panel). Use on large lists."
+        },
+        "_fields": {
+          "type": "string",
+          "description": "Comma-separated item fields to keep, e.g. \"id,domain_name,php_version\" — trims large items to what you need."
+        },
+        "_match": {
+          "type": "string",
+          "description": "Keep only items whose JSON contains this text (case-insensitive), e.g. a domain name or status."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "List container owners",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/docker/owners",
+      "category": "Docker",
+      "scopes": [
+        "docker:read"
+      ],
+      "response": {
+        "data_type": "array",
+        "keys": [
+          "success"
+        ],
+        "fields": [
+          {
+            "name": "id",
+            "type": "string"
+          },
+          {
+            "name": "username",
+            "type": "string"
+          },
+          {
+            "name": "email",
+            "type": "string"
+          },
+          {
+            "name": "full_name",
+            "type": "string"
+          },
+          {
+            "name": "phone",
+            "type": "string",
+            "description": "Contact information the account owner may record"
+          },
+          {
+            "name": "role",
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "type": "string"
+          },
+          {
+            "name": "two_factor_enabled",
+            "type": "boolean"
+          },
+          {
+            "name": "password_strength_score",
+            "type": "integer",
+            "description": "0-100 score"
+          },
+          {
+            "name": "avatar",
+            "type": "string",
+            "description": "Path to avatar image"
+          },
+          {
+            "name": "ui_preferences",
+            "type": "string",
+            "description": "Per-user UI settings (dashboard chart style, etc.) as a raw JSON object"
+          },
+          {
+            "name": "created_by",
+            "type": "string"
+          },
+          {
+            "name": "parent_user_id",
+            "type": "string",
+            "description": "RESELLER → USER hierarchy"
+          },
+          {
+            "name": "plan_id",
+            "type": "string"
+          },
+          {
+            "name": "system_username",
+            "type": "string"
+          },
+          {
+            "name": "home_directory",
+            "type": "string"
+          },
+          {
+            "name": "server_id",
+            "type": "string",
+            "description": "Multi-Server Infrastructure (Migration 000111) NULL = local server (backward compatible), UUID = remote server"
+          },
+          {
+            "name": "bandwidth_bonus_mb",
+            "type": "integer",
+            "description": "Bandwidth Bonus & Warning (Migration 000172) ROOT can add extra bandwidth to users beyond their plan limit"
+          },
+          {
+            "name": "bandwidth_warning_80_sent_at",
+            "type": "string",
+            "description": "FIX (2026-01-24): Explicit column name needed because GORM doesn't add underscore before numbers"
+          },
+          {
+            "name": "bandwidth_warning_90_sent_at",
+            "type": "string"
+          },
+          {
+            "name": "created_at",
+            "type": "string"
+          },
+          {
+            "name": "updated_at",
+            "type": "string"
+          },
+          {
+            "name": "sessions",
+            "type": "array",
+            "description": "Virtual fields (not stored in DB)"
+          },
+          {
+            "name": "refresh_tokens",
+            "type": "array"
+          },
+          {
+            "name": "plan",
+            "type": "object"
+          },
+          {
+            "name": "ip_addresses",
+            "type": "array"
+          }
+        ]
+      },
+      "shaping": true
+    }
+  },
+  {
     "name": "panelica_docker_get_v1_docker_ports",
     "description": "Every published host port with the container and account that own it. A port belongs to its container until the container is deleted, also while it is stopped. Optional query user_id limits the list to one account.\n\nHTTP: GET /v1/docker/ports\nCategory: Docker\nRequired scopes: docker:read\nReturns: {status, data: any, success}\nRead-only.",
     "inputSchema": {
@@ -17123,10 +17283,14 @@
   },
   {
     "name": "panelica_ftp_get_v1_ftp_accounts",
-    "description": "Lists all FTP accounts\n\nHTTP: GET /v1/ftp-accounts\nCategory: FTP\nRequired scopes: ftp:read\nReturns: {status, data: array of {id, user_id, ftp_username, home_directory, uid, gid, shell, quota_mb, used_mb, usage_updated_at, usage_pending, status, … (+6 more)}, total}\nRead-only.",
+    "description": "Lists all FTP accounts\n\nHTTP: GET /v1/ftp-accounts\nCategory: FTP\nRequired scopes: ftp:read\nReturns: {status, data: array of {id, user_id, ftp_username, home_directory, uid, gid, shell, quota_mb, used_mb, usage_updated_at, usage_pending, status, … (+7 more)}, total}\nRead-only.",
     "inputSchema": {
       "type": "object",
       "properties": {
+        "user_id": {
+          "type": "string",
+          "description": "ID of the user — obtain it from GET /v1/accounts"
+        },
         "_limit": {
           "type": "integer",
           "description": "Keep only the first N items of the returned list (applied by this MCP server, not the panel). Use on large lists."
@@ -17217,6 +17381,11 @@
             "type": "string"
           },
           {
+            "name": "owner_suspended",
+            "type": "boolean",
+            "description": "True while this account is blocked because its owning user is suspended"
+          },
+          {
             "name": "created_by",
             "type": "string",
             "description": "RBAC: Who created this FTP account"
@@ -17250,7 +17419,7 @@
   },
   {
     "name": "panelica_ftp_get_v1_ftp_accounts_id",
-    "description": "Gets a specific FTP account\n\nHTTP: GET /v1/ftp-accounts/:id\nCategory: FTP\nRequired scopes: ftp:read\nReturns: {status, data: object {id, user_id, ftp_username, home_directory, uid, gid, shell, quota_mb, used_mb, usage_updated_at, usage_pending, status, … (+6 more)}}\nRead-only.",
+    "description": "Gets a specific FTP account\n\nHTTP: GET /v1/ftp-accounts/:id\nCategory: FTP\nRequired scopes: ftp:read\nReturns: {status, data: object {id, user_id, ftp_username, home_directory, uid, gid, shell, quota_mb, used_mb, usage_updated_at, usage_pending, status, … (+7 more)}}\nRead-only.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -17335,6 +17504,11 @@
             "type": "string"
           },
           {
+            "name": "owner_suspended",
+            "type": "boolean",
+            "description": "True while this account is blocked because its owning user is suspended"
+          },
+          {
             "name": "created_by",
             "type": "string",
             "description": "RBAC: Who created this FTP account"
@@ -17367,7 +17541,7 @@
   },
   {
     "name": "panelica_ftp_patch_v1_ftp_accounts_id",
-    "description": "Updates an FTP account\n\nHTTP: PATCH /v1/ftp-accounts/:id\nCategory: FTP\nRequired scopes: ftp:write\nReturns: {status, data: object {id, user_id, ftp_username, home_directory, uid, gid, shell, quota_mb, used_mb, usage_updated_at, usage_pending, status, … (+6 more)}}\nMutating: changes server state.",
+    "description": "Updates an FTP account\n\nHTTP: PATCH /v1/ftp-accounts/:id\nCategory: FTP\nRequired scopes: ftp:write\nReturns: {status, data: object {id, user_id, ftp_username, home_directory, uid, gid, shell, quota_mb, used_mb, usage_updated_at, usage_pending, status, … (+7 more)}}\nMutating: changes server state.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -17481,6 +17655,11 @@
           {
             "name": "status",
             "type": "string"
+          },
+          {
+            "name": "owner_suspended",
+            "type": "boolean",
+            "description": "True while this account is blocked because its owning user is suspended"
           },
           {
             "name": "created_by",
@@ -30064,7 +30243,7 @@
   },
   {
     "name": "panelica_notifications_get_v1_notifications",
-    "description": "Lists the caller's in-app notifications.\n\nHTTP: GET /v1/notifications\nCategory: Notifications\nRequired scopes: none (any valid API key)\nReturns: {status, data: array of {id, user_id, title, message, category, event_type, severity, icon, icon_color, status, read_at, action_url, … (+13 more)}, total, page, page_size, total_pages, unread_count}\nRead-only.",
+    "description": "Get notifications\n\nHTTP: GET /v1/notifications\nCategory: Notifications\nRequired scopes: none (any valid API key)\nReturns: {status, data: array of {id, user_id, title, message, category, event_type, severity, icon, icon_color, status, read_at, action_url, … (+13 more)}, total, page, page_size, total_pages, unread_count}\nRead-only.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -30225,17 +30404,75 @@
     }
   },
   {
-    "name": "panelica_notifications_post_v1_notifications_archive_all",
-    "description": "Archive all read/unread notifications (optional filter)\n\nHTTP: POST /v1/notifications/archive-all\nCategory: Notifications\nRequired scopes: *:*\nMutating: changes server state.",
+    "name": "panelica_notifications_post_v1_notifications",
+    "description": "Puts a message in the operator's notification centre. For integrations and plugins that need to report something. ROOT key only; severity is one of low, medium, high, critical.\n\nHTTP: POST /v1/notifications\nCategory: Notifications\nRequired scopes: none (any valid API key)\nReturns: {status, data: object {id}}\nMutating: changes server state.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "body": {
           "type": "object",
-          "description": "Request body (application/json). Schema not statically declared — see API docs.",
-          "additionalProperties": true
+          "description": "Request body (application/json)",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": ""
+            },
+            "message": {
+              "type": "string",
+              "description": ""
+            },
+            "severity": {
+              "type": "string",
+              "description": ""
+            },
+            "event_type": {
+              "type": "string",
+              "description": ""
+            },
+            "action_url": {
+              "type": "string",
+              "description": ""
+            },
+            "action_label": {
+              "type": "string",
+              "description": ""
+            }
+          },
+          "required": []
         }
       },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Create a notification",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/notifications",
+      "category": "Notifications",
+      "scopes": [],
+      "response": {
+        "data_type": "object",
+        "fields": [
+          {
+            "name": "id",
+            "type": "any"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "panelica_notifications_post_v1_notifications_archive_all",
+    "description": "Archives every notification matching the optional filter.\n\nHTTP: POST /v1/notifications/archive-all\nCategory: Notifications\nRequired scopes: none (any valid API key)\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
       "required": [],
       "additionalProperties": false
     },
@@ -30250,23 +30487,15 @@
       "method": "POST",
       "path": "/v1/notifications/archive-all",
       "category": "Notifications",
-      "scopes": [
-        "*:*"
-      ]
+      "scopes": []
     }
   },
   {
     "name": "panelica_notifications_post_v1_notifications_delete_all",
-    "description": "Delete all notifications (optional status/category filter)\n\nHTTP: POST /v1/notifications/delete-all\nCategory: Notifications\nRequired scopes: *:*\nMutating: changes server state.",
+    "description": "Soft-deletes every notification matching the optional filter.\n\nHTTP: POST /v1/notifications/delete-all\nCategory: Notifications\nRequired scopes: none (any valid API key)\nMutating: changes server state.",
     "inputSchema": {
       "type": "object",
-      "properties": {
-        "body": {
-          "type": "object",
-          "description": "Request body (application/json). Schema not statically declared — see API docs.",
-          "additionalProperties": true
-        }
-      },
+      "properties": {},
       "required": [],
       "additionalProperties": false
     },
@@ -30281,9 +30510,7 @@
       "method": "POST",
       "path": "/v1/notifications/delete-all",
       "category": "Notifications",
-      "scopes": [
-        "*:*"
-      ]
+      "scopes": []
     }
   },
   {
@@ -33684,18 +33911,13 @@
   },
   {
     "name": "panelica_python_apps_post_v1_python_versions_major_update",
-    "description": "Update Python series to its newest patch\n\nHTTP: POST /v1/python/versions/:major/update\nCategory: Python Apps\nRequired scopes: apps:write\nMutating: changes server state.",
+    "description": "Moves an installed Python series to its newest patch, then restarts the running apps on that series so they run the new interpreter.\n\nHTTP: POST /v1/python/versions/:major/update\nCategory: Python Apps\nRequired scopes: apps:write\nReturns: {status, data: object {major, from, to, updated, restarted, restart_failed}, success}\nMutating: changes server state.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "major": {
           "type": "string",
           "description": "Path parameter: major"
-        },
-        "body": {
-          "type": "object",
-          "description": "Request body (application/json). Schema not statically declared — see API docs.",
-          "additionalProperties": true
         }
       },
       "required": [
@@ -33716,7 +33938,39 @@
       "category": "Python Apps",
       "scopes": [
         "apps:write"
-      ]
+      ],
+      "response": {
+        "data_type": "object",
+        "keys": [
+          "success"
+        ],
+        "fields": [
+          {
+            "name": "major",
+            "type": "string"
+          },
+          {
+            "name": "from",
+            "type": "string"
+          },
+          {
+            "name": "to",
+            "type": "string"
+          },
+          {
+            "name": "updated",
+            "type": "boolean"
+          },
+          {
+            "name": "restarted",
+            "type": "array"
+          },
+          {
+            "name": "restart_failed",
+            "type": "array"
+          }
+        ]
+      }
     }
   },
   {
@@ -42385,6 +42639,44 @@
     }
   },
   {
+    "name": "panelica_webhooks_get_v1_webhooks_events",
+    "description": "Returns the subscribable events, grouped, as the panel's own page sees them.\n\nHTTP: GET /v1/webhooks/events\nCategory: Webhooks\nRequired scopes: webhooks:read\nReturns: {status, data: object {categories, total}}\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "List subscribable webhook events (the catalogue, grouped)",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/webhooks/events",
+      "category": "Webhooks",
+      "scopes": [
+        "webhooks:read"
+      ],
+      "response": {
+        "data_type": "object",
+        "fields": [
+          {
+            "name": "categories",
+            "type": "array"
+          },
+          {
+            "name": "total",
+            "type": "integer"
+          }
+        ]
+      }
+    }
+  },
+  {
     "name": "panelica_webhooks_get_v1_webhooks_id",
     "description": "Gets a specific webhook\n\nHTTP: GET /v1/webhooks/:id\nCategory: Webhooks\nRequired scopes: webhooks:read\nReturns: {status, data: object {id, user_id, name, description, destination_type, destination_config, url, events, status, retry_count, retry_delay_seconds, timeout_seconds, … (+9 more)}}\nRead-only.",
     "inputSchema": {
@@ -42852,8 +43144,98 @@
     }
   },
   {
+    "name": "panelica_wordpress_delete_v1_wordpress_id_plugins_slug",
+    "description": "Removes the plugin and its files from the installation.\n\nHTTP: DELETE /v1/wordpress/:id/plugins/:slug\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nWARNING: destructive — permanently removes the resource.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "slug": {
+          "type": "string",
+          "description": "Plugin or theme slug"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Delete a plugin",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "DELETE",
+      "path": "/v1/wordpress/:id/plugins/:slug",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:write",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_delete_v1_wordpress_id_themes_slug",
+    "description": "Removes the theme and its files from the installation.\n\nHTTP: DELETE /v1/wordpress/:id/themes/:slug\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nWARNING: destructive — permanently removes the resource.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "slug": {
+          "type": "string",
+          "description": "Plugin or theme slug"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Delete a theme",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "DELETE",
+      "path": "/v1/wordpress/:id/themes/:slug",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:write",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read"
+    }
+  },
+  {
     "name": "panelica_wordpress_get_v1_wordpress",
-    "description": "Lists the WordPress installations owned by an account.\n\nHTTP: GET /v1/wordpress\nCategory: WordPress\nRequired scopes: accounts:read\nReturns: {status, data: array of {id, domain_id, subdomain_id, user_id, wp_version, site_title, site_url, admin_url, admin_username, admin_email, install_path, install_subpath, … (+24 more)}, total}\nRead-only.",
+    "description": "Lists the WordPress installations owned by an account.\n\nHTTP: GET /v1/wordpress\nCategory: WordPress\nRequired scopes: one of wordpress:read, wordpress:*, accounts:read\nReturns: {status, data: array of {id, domain_id, subdomain_id, user_id, wp_version, site_title, site_url, admin_url, admin_username, admin_email, install_path, install_subpath, … (+24 more)}, total}\nRead-only.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -42891,8 +43273,11 @@
       "path": "/v1/wordpress",
       "category": "WordPress",
       "scopes": [
+        "wordpress:read",
+        "wordpress:*",
         "accounts:read"
       ],
+      "scopeRule": "one of wordpress:read, wordpress:*, accounts:read",
       "response": {
         "data_type": "array",
         "keys": [
@@ -43055,8 +43440,48 @@
     }
   },
   {
+    "name": "panelica_wordpress_get_v1_wordpress_id",
+    "description": "The installation record: domain, path, version, admin user and status.\n\nHTTP: GET /v1/wordpress/:id\nCategory: WordPress\nRequired scopes: one of wordpress:read, wordpress:*, accounts:read\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Get one installation",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/wordpress/:id",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:read",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:read, wordpress:*, accounts:read"
+    }
+  },
+  {
     "name": "panelica_wordpress_get_v1_wordpress_id_backups",
-    "description": "List backups\n\nHTTP: GET /v1/wordpress/:id/backups\nCategory: WordPress\nRequired scopes: accounts:read\nReturns: {status, data: object {backups}, success}\nRead-only.",
+    "description": "List backups\n\nHTTP: GET /v1/wordpress/:id/backups\nCategory: WordPress\nRequired scopes: one of wordpress:read, wordpress:*, accounts:read\nReturns: {status, data: object {backups}, success}\nRead-only.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -43087,8 +43512,11 @@
       "path": "/v1/wordpress/:id/backups",
       "category": "WordPress",
       "scopes": [
+        "wordpress:read",
+        "wordpress:*",
         "accounts:read"
       ],
+      "scopeRule": "one of wordpress:read, wordpress:*, accounts:read",
       "response": {
         "data_type": "object",
         "keys": [
@@ -43104,8 +43532,430 @@
     }
   },
   {
+    "name": "panelica_wordpress_get_v1_wordpress_id_cache_stats",
+    "description": "Whether page and object cache are on, and their current figures.\n\nHTTP: GET /v1/wordpress/:id/cache/stats\nCategory: WordPress\nRequired scopes: one of wordpress:read, wordpress:*, accounts:read\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Cache statistics",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/wordpress/:id/cache/stats",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:read",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:read, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_get_v1_wordpress_id_core_update",
+    "description": "Whether a WordPress core update is available, and which version.\n\nHTTP: GET /v1/wordpress/:id/core-update\nCategory: WordPress\nRequired scopes: one of wordpress:read, wordpress:*, accounts:read\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Check for a core update",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/wordpress/:id/core-update",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:read",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:read, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_get_v1_wordpress_id_freeze_status",
+    "description": "Whether the installation is frozen (read-only on disk).\n\nHTTP: GET /v1/wordpress/:id/freeze-status\nCategory: WordPress\nRequired scopes: one of wordpress:read, wordpress:*, accounts:read\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Freeze status",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/wordpress/:id/freeze-status",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:read",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:read, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_get_v1_wordpress_id_plugins",
+    "description": "Every plugin with its version, whether it is active and whether an update is waiting.\n\nHTTP: GET /v1/wordpress/:id/plugins\nCategory: WordPress\nRequired scopes: one of wordpress:read, wordpress:*, accounts:read\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "List installed plugins",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/wordpress/:id/plugins",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:read",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:read, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_get_v1_wordpress_id_security_hardening",
+    "description": "Which hardening measures are in place on the installation.\n\nHTTP: GET /v1/wordpress/:id/security/hardening\nCategory: WordPress\nRequired scopes: one of wordpress:read, wordpress:*, accounts:read\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Hardening status",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/wordpress/:id/security/hardening",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:read",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:read, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_get_v1_wordpress_id_security_login_attempts",
+    "description": "wp-admin login attempts, successful and failed, with the address they came from.\n\nHTTP: GET /v1/wordpress/:id/security/login-attempts\nCategory: WordPress\nRequired scopes: one of wordpress:read, wordpress:*, accounts:read\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        },
+        "days": {
+          "type": "integer",
+          "description": "How far back (default 7)"
+        },
+        "page": {
+          "type": "integer",
+          "description": "Query parameter: page"
+        },
+        "per_page": {
+          "type": "integer",
+          "description": "Up to 200 (default 50)"
+        },
+        "search": {
+          "type": "string",
+          "description": "Query parameter: search"
+        }
+      },
+      "required": [
+        "id",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Recent login attempts",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/wordpress/:id/security/login-attempts",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:read",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:read, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_get_v1_wordpress_id_security_scan",
+    "description": "Core and plugin integrity plus suspicious files. Changes nothing on the site, but it walks the installation, so call it on demand rather than on every page load. Pass full=true for the deeper pass.\n\nHTTP: GET /v1/wordpress/:id/security/scan\nCategory: WordPress\nRequired scopes: one of wordpress:read, wordpress:*, accounts:read\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Deeper scan"
+        }
+      },
+      "required": [
+        "id",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Run the security scan",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/wordpress/:id/security/scan",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:read",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:read, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_get_v1_wordpress_id_security_users",
+    "description": "The users of the WordPress site with their roles. No password material is returned.\n\nHTTP: GET /v1/wordpress/:id/security/users\nCategory: WordPress\nRequired scopes: one of wordpress:read, wordpress:*, accounts:read\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "List WordPress users",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/wordpress/:id/security/users",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:read",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:read, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_get_v1_wordpress_id_themes",
+    "description": "Every theme with its version, whether it is active and whether an update is waiting.\n\nHTTP: GET /v1/wordpress/:id/themes\nCategory: WordPress\nRequired scopes: one of wordpress:read, wordpress:*, accounts:read\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "List installed themes",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/wordpress/:id/themes",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:read",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:read, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_get_v1_wordpress_php_versions",
+    "description": "The PHP versions a WordPress site on this server can run on.\n\nHTTP: GET /v1/wordpress/php-versions\nCategory: WordPress\nRequired scopes: one of wordpress:read, wordpress:*, accounts:read\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "_limit": {
+          "type": "integer",
+          "description": "Keep only the first N items of the returned list (applied by this MCP server, not the panel). Use on large lists."
+        },
+        "_fields": {
+          "type": "string",
+          "description": "Comma-separated item fields to keep, e.g. \"id,domain_name,php_version\" — trims large items to what you need."
+        },
+        "_match": {
+          "type": "string",
+          "description": "Keep only items whose JSON contains this text (case-insensitive), e.g. a domain name or status."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "List PHP versions for WordPress",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/wordpress/php-versions",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:read",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:read, wordpress:*, accounts:read",
+      "shaping": true
+    }
+  },
+  {
     "name": "panelica_wordpress_post_v1_wordpress_id_auto_login",
-    "description": "Mints a one-click wp-admin login URL for an installation the account owns.\n\nHTTP: POST /v1/wordpress/:id/auto-login\nCategory: WordPress\nRequired scopes: accounts:read\nReturns: {status, data: object {login_url}, success}\nMutating: changes server state.",
+    "description": "Mints a one-click wp-admin login URL for an installation the account owns.\n\nHTTP: POST /v1/wordpress/:id/auto-login\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nReturns: {status, data: object {login_url}, success}\nMutating: changes server state.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -43136,8 +43986,11 @@
       "path": "/v1/wordpress/:id/auto-login",
       "category": "WordPress",
       "scopes": [
+        "wordpress:write",
+        "wordpress:*",
         "accounts:read"
       ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read",
       "response": {
         "data_type": "object",
         "keys": [
@@ -43154,7 +44007,7 @@
   },
   {
     "name": "panelica_wordpress_post_v1_wordpress_id_backup",
-    "description": "Create backup\n\nHTTP: POST /v1/wordpress/:id/backup\nCategory: WordPress\nRequired scopes: accounts:read\nReturns: {status, data: object {backup}, success}\nMutating: changes server state.",
+    "description": "Create backup\n\nHTTP: POST /v1/wordpress/:id/backup\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nReturns: {status, data: object {backup}, success}\nMutating: changes server state.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -43185,8 +44038,11 @@
       "path": "/v1/wordpress/:id/backup",
       "category": "WordPress",
       "scopes": [
+        "wordpress:write",
+        "wordpress:*",
         "accounts:read"
       ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read",
       "response": {
         "data_type": "object",
         "keys": [
@@ -43203,7 +44059,7 @@
   },
   {
     "name": "panelica_wordpress_post_v1_wordpress_id_backups_bid_restore",
-    "description": "Create restore\n\nHTTP: POST /v1/wordpress/:id/backups/:bid/restore\nCategory: WordPress\nRequired scopes: accounts:read\nReturns: {status, data: object {restored, restore_job_id, safety_backup_id}, success}\nMutating: changes server state.",
+    "description": "Create restore\n\nHTTP: POST /v1/wordpress/:id/backups/:bid/restore\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nReturns: {status, data: object {restored, restore_job_id, safety_backup_id}, success}\nMutating: changes server state.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -43239,8 +44095,11 @@
       "path": "/v1/wordpress/:id/backups/:bid/restore",
       "category": "WordPress",
       "scopes": [
+        "wordpress:write",
+        "wordpress:*",
         "accounts:read"
       ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read",
       "response": {
         "data_type": "object",
         "keys": [
@@ -43264,8 +44123,666 @@
     }
   },
   {
+    "name": "panelica_wordpress_post_v1_wordpress_id_cache_disable",
+    "description": "WordPressCacheDisable.\n\nHTTP: POST /v1/wordpress/:id/cache/disable\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Turn the cache off",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/wordpress/:id/cache/disable",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:write",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_post_v1_wordpress_id_cache_enable",
+    "description": "WordPressCacheEnable.\n\nHTTP: POST /v1/wordpress/:id/cache/enable\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Turn the cache on",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/wordpress/:id/cache/enable",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:write",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_post_v1_wordpress_id_cache_flush",
+    "description": "WordPressCacheFlush.\n\nHTTP: POST /v1/wordpress/:id/cache/flush\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Flush the cache",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/wordpress/:id/cache/flush",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:write",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_post_v1_wordpress_id_fix_permissions",
+    "description": "Puts the installation's files and directories back to the modes WordPress expects.\n\nHTTP: POST /v1/wordpress/:id/fix-permissions\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Fix file permissions",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/wordpress/:id/fix-permissions",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:write",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_post_v1_wordpress_id_plugins",
+    "description": "Installs a plugin from the WordPress.org directory, optionally activating it.\n\nHTTP: POST /v1/wordpress/:id/plugins\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        },
+        "body": {
+          "type": "object",
+          "description": "Request body (application/json)",
+          "properties": {
+            "slug": {
+              "type": "string",
+              "description": "Directory slug on WordPress.org"
+            },
+            "activate": {
+              "type": "boolean",
+              "description": "Activate right after installing"
+            }
+          },
+          "required": [
+            "slug"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "account_id",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Install a plugin",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/wordpress/:id/plugins",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:write",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_post_v1_wordpress_id_plugins_slug_activate",
+    "description": "WordPressActivatePlugin.\n\nHTTP: POST /v1/wordpress/:id/plugins/:slug/activate\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "slug": {
+          "type": "string",
+          "description": "Plugin or theme slug"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Activate a plugin",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/wordpress/:id/plugins/:slug/activate",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:write",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_post_v1_wordpress_id_plugins_slug_deactivate",
+    "description": "WordPressDeactivatePlugin.\n\nHTTP: POST /v1/wordpress/:id/plugins/:slug/deactivate\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "slug": {
+          "type": "string",
+          "description": "Plugin or theme slug"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Deactivate a plugin",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/wordpress/:id/plugins/:slug/deactivate",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:write",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_post_v1_wordpress_id_plugins_slug_update",
+    "description": "WordPressUpdateOnePlugin.\n\nHTTP: POST /v1/wordpress/:id/plugins/:slug/update\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "slug": {
+          "type": "string",
+          "description": "Plugin or theme slug"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Update one plugin",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/wordpress/:id/plugins/:slug/update",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:write",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_post_v1_wordpress_id_plugins_update_all",
+    "description": "Updates every plugin that has an update waiting and returns the command output.\n\nHTTP: POST /v1/wordpress/:id/plugins/update-all\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nReturns: {status, data: object {output}}\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Update every plugin",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/wordpress/:id/plugins/update-all",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:write",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read",
+      "response": {
+        "data_type": "object",
+        "fields": [
+          {
+            "name": "output",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "panelica_wordpress_post_v1_wordpress_id_security_hardening",
+    "description": "Turns one hardening measure on or off. The measure is named by the same key the hardening status reports.\n\nHTTP: POST /v1/wordpress/:id/security/hardening\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        },
+        "body": {
+          "type": "object",
+          "description": "Request body (application/json)",
+          "properties": {
+            "action": {
+              "type": "string",
+              "description": "Measure key, e.g. file_editor"
+            },
+            "enable": {
+              "type": "boolean",
+              "description": ""
+            }
+          },
+          "required": [
+            "action",
+            "enable"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "account_id",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Apply a hardening measure",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/wordpress/:id/security/hardening",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:write",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_post_v1_wordpress_id_themes",
+    "description": "Installs a theme from the WordPress.org directory, optionally activating it.\n\nHTTP: POST /v1/wordpress/:id/themes\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        },
+        "body": {
+          "type": "object",
+          "description": "Request body (application/json)",
+          "properties": {
+            "slug": {
+              "type": "string",
+              "description": "Directory slug on WordPress.org"
+            },
+            "activate": {
+              "type": "boolean",
+              "description": "Activate right after installing"
+            }
+          },
+          "required": [
+            "slug"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "account_id",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Install a theme",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/wordpress/:id/themes",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:write",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_post_v1_wordpress_id_themes_slug_activate",
+    "description": "WordPressActivateTheme.\n\nHTTP: POST /v1/wordpress/:id/themes/:slug/activate\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "slug": {
+          "type": "string",
+          "description": "Plugin or theme slug"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Activate a theme",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/wordpress/:id/themes/:slug/activate",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:write",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_post_v1_wordpress_id_themes_slug_update",
+    "description": "WordPressUpdateOneTheme.\n\nHTTP: POST /v1/wordpress/:id/themes/:slug/update\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "slug": {
+          "type": "string",
+          "description": "Plugin or theme slug"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Update one theme",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/wordpress/:id/themes/:slug/update",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:write",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read"
+    }
+  },
+  {
+    "name": "panelica_wordpress_post_v1_wordpress_id_themes_update_all",
+    "description": "Updates every theme that has an update waiting and returns the command output.\n\nHTTP: POST /v1/wordpress/:id/themes/update-all\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nReturns: {status, data: object {output}}\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UUID of the wordpres — obtain it from GET /v1/wordpress"
+        },
+        "account_id": {
+          "type": "string",
+          "description": "The account that owns the installation"
+        }
+      },
+      "required": [
+        "id",
+        "account_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Update every theme",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/wordpress/:id/themes/update-all",
+      "category": "WordPress",
+      "scopes": [
+        "wordpress:write",
+        "wordpress:*",
+        "accounts:read"
+      ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read",
+      "response": {
+        "data_type": "object",
+        "fields": [
+          {
+            "name": "output",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  {
     "name": "panelica_wordpress_post_v1_wordpress_id_update_core",
-    "description": "Updates WordPress core on an owned installation.\n\nHTTP: POST /v1/wordpress/:id/update-core\nCategory: WordPress\nRequired scopes: accounts:read\nReturns: {status, data: object {updated}, success}\nMutating: changes server state.",
+    "description": "Updates WordPress core on an owned installation.\n\nHTTP: POST /v1/wordpress/:id/update-core\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nReturns: {status, data: object {updated}, success}\nMutating: changes server state.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -43296,8 +44813,11 @@
       "path": "/v1/wordpress/:id/update-core",
       "category": "WordPress",
       "scopes": [
+        "wordpress:write",
+        "wordpress:*",
         "accounts:read"
       ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read",
       "response": {
         "data_type": "object",
         "keys": [
@@ -43314,7 +44834,7 @@
   },
   {
     "name": "panelica_wordpress_post_v1_wordpress_id_update_plugins",
-    "description": "Updates all outdated plugins on an owned installation.\n\nHTTP: POST /v1/wordpress/:id/update-plugins\nCategory: WordPress\nRequired scopes: accounts:read\nReturns: {status, data: object {result}, success}\nMutating: changes server state.",
+    "description": "Updates all outdated plugins on an owned installation.\n\nHTTP: POST /v1/wordpress/:id/update-plugins\nCategory: WordPress\nRequired scopes: one of wordpress:write, wordpress:*, accounts:read\nReturns: {status, data: object {result}, success}\nMutating: changes server state.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -43345,8 +44865,11 @@
       "path": "/v1/wordpress/:id/update-plugins",
       "category": "WordPress",
       "scopes": [
+        "wordpress:write",
+        "wordpress:*",
         "accounts:read"
       ],
+      "scopeRule": "one of wordpress:write, wordpress:*, accounts:read",
       "response": {
         "data_type": "object",
         "keys": [
