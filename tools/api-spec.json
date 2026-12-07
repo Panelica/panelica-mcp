@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "panel_version": "1.0.621",
+  "panel_version": "1.0.626",
   "title": "Panelica External API",
   "description": "HMAC-SHA256 authenticated REST API for server management and integrations",
   "base_url": "https://<your-panel>:8443/api/external/v1",
@@ -102,7 +102,7 @@
       "name": "Docker",
       "description": "Docker management endpoints",
       "icon": "ri-checkbox-blank-circle-line",
-      "count": 14
+      "count": 21
     },
     {
       "name": "Domains",
@@ -925,6 +925,12 @@
               "type": "boolean",
               "required": false,
               "description": "When true and the username is taken, the first free readable variant is used (blog → blog2); the response carries the name actually created"
+            },
+            {
+              "name": "language",
+              "type": "string",
+              "required": false,
+              "description": "The interface language the new account opens in — a code the panel offers (\"en\", \"en-GB\", \"tr\"; see GET /v1/languages)"
             }
           ]
         }
@@ -1469,6 +1475,12 @@
               "type": "array",
               "required": false,
               "description": "IP addresses to assign to user"
+            },
+            {
+              "name": "language",
+              "type": "string",
+              "required": false,
+              "description": "Change the account's interface language"
             }
           ]
         }
@@ -14392,6 +14404,680 @@
         "data_type": "any",
         "keys": [
           "success"
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/docker/stacks",
+      "category": "Docker",
+      "summary": "List stacks",
+      "description": "The Docker stacks on the server, with their containers, named volumes and mounted account directories. A key that is not ROOT sees only the stacks of the accounts it may see.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "docker:read"
+        ]
+      },
+      "response": {
+        "status_code": 200,
+        "data_type": "array",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "containers",
+            "type": "array",
+            "required": false
+          },
+          {
+            "name": "volumes",
+            "type": "array",
+            "required": false
+          },
+          {
+            "name": "networks",
+            "type": "array",
+            "required": false
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "required": false,
+            "description": "running, partial, stopped"
+          },
+          {
+            "name": "labels",
+            "type": "object",
+            "required": false
+          },
+          {
+            "name": "binds",
+            "type": "array",
+            "required": false,
+            "description": "The host directories the stack's containers have mounted"
+          }
+        ],
+        "keys": [
+          "success"
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/docker/stacks/{name}/backup",
+      "category": "Docker",
+      "summary": "Back up a stack",
+      "description": "Starts a backup of the stack's containers, named volumes, mounted account directories and database dumps, and returns a job id. Poll GET /v1/docker/stacks/jobs/{id} for its progress; the archive is listed by GET /v1/docker/stacks/backups when it is done. The operator's storage limit and per-account retention apply exactly as in the panel.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "docker:write"
+        ]
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "body": {
+          "content_type": "none",
+          "required": false
+        }
+      },
+      "response": {
+        "status_code": 200,
+        "data_type": "object",
+        "fields": [
+          {
+            "name": "job_id",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "required": false,
+            "description": "backup | restore"
+          },
+          {
+            "name": "target",
+            "type": "string",
+            "required": false,
+            "description": "stack name for a backup, archive name for a restore"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "phase",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "required": false,
+            "description": "The progress line the service last reported, in English — this is an API payload for scripts, not panel UI text"
+          },
+          {
+            "name": "percent",
+            "type": "integer",
+            "required": false
+          },
+          {
+            "name": "filename",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "path",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "contents",
+            "type": "object",
+            "required": false
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "started_at",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "finished_at",
+            "type": "string",
+            "required": false
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/docker/stacks/backup/{filename}",
+      "category": "Docker",
+      "summary": "Delete stack backup",
+      "description": "Removes a backup file",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "docker:delete"
+        ]
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "filename",
+            "type": "string",
+            "required": true
+          }
+        ]
+      },
+      "response": {
+        "status_code": 200,
+        "data_type": "none",
+        "fields": [
+          {
+            "name": "success",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "name": "code",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "required": false
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/docker/stacks/backup/download/{filename}",
+      "category": "Docker",
+      "summary": "Download stack backup",
+      "description": "Streams the archive. The file stays on the server; downloading does not remove it.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "docker:read"
+        ]
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "filename",
+            "type": "string",
+            "required": true
+          }
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/docker/stacks/backups",
+      "category": "Docker",
+      "summary": "List stack backups",
+      "description": "The stack archives this server holds, with what each one carries. A key that is not ROOT sees only the archives of the accounts it may see.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "docker:read"
+        ]
+      },
+      "response": {
+        "status_code": 200,
+        "data_type": "array",
+        "fields": [
+          {
+            "name": "filename",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "stack_name",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "size",
+            "type": "integer",
+            "required": false
+          },
+          {
+            "name": "created_at",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "contents",
+            "type": "object",
+            "required": false,
+            "description": "What the backup took (nil for an archive made before the panel recorded it)"
+          }
+        ],
+        "keys": [
+          "success"
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/docker/stacks/jobs/{id}",
+      "category": "Docker",
+      "summary": "Get stack job",
+      "description": "Progress of a backup or restore: status (running, done, error), phase, percent and, for a finished backup, the archive's name, path and what it holds. A finished job stays readable for an hour, and only for the key that started it.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "docker:read"
+        ]
+      },
+      "request": {
+        "path_params": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "ID of the job"
+          }
+        ]
+      },
+      "response": {
+        "status_code": 200,
+        "data_type": "any",
+        "keys": [
+          "success"
+        ]
+      },
+      "errors": [
+        {
+          "status_code": 400,
+          "code": "BAD_REQUEST",
+          "description": "Invalid request parameters or body"
+        },
+        {
+          "status_code": 401,
+          "code": "UNAUTHORIZED",
+          "description": "Missing or invalid API key"
+        },
+        {
+          "status_code": 403,
+          "code": "FORBIDDEN",
+          "description": "Insufficient scope or permissions"
+        },
+        {
+          "status_code": 404,
+          "code": "NOT_FOUND",
+          "description": "Resource not found"
+        },
+        {
+          "status_code": 409,
+          "code": "CONFLICT",
+          "description": "Resource conflict (e.g., already exists)"
+        },
+        {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "description": "Rate limit exceeded"
+        },
+        {
+          "status_code": 500,
+          "code": "INTERNAL_ERROR",
+          "description": "Internal server error"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/docker/stacks/restore-local",
+      "category": "Docker",
+      "summary": "Restore a stack from an archive on the server",
+      "description": "Restores an archive this server already holds, named by filename, and returns a job id. owner_user_id is optional: the archive says whose stack it is, and an ADMIN or reseller key restoring a customer's archive does not have to repeat it.",
+      "auth": {
+        "required": true,
+        "type": "hmac",
+        "scopes": [
+          "docker:write"
+        ]
+      },
+      "request": {
+        "body": {
+          "content_type": "application/json",
+          "required": true,
+          "fields": [
+            {
+              "name": "filename",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "owner_user_id",
+              "type": "string",
+              "required": false,
+              "description": "ID of the owner user"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status_code": 200,
+        "data_type": "object",
+        "fields": [
+          {
+            "name": "job_id",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "required": false,
+            "description": "backup | restore"
+          },
+          {
+            "name": "target",
+            "type": "string",
+            "required": false,
+            "description": "stack name for a backup, archive name for a restore"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "phase",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "required": false,
+            "description": "The progress line the service last reported, in English — this is an API payload for scripts, not panel UI text"
+          },
+          {
+            "name": "percent",
+            "type": "integer",
+            "required": false
+          },
+          {
+            "name": "filename",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "path",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "contents",
+            "type": "object",
+            "required": false
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "started_at",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "finished_at",
+            "type": "string",
+            "required": false
+          }
         ]
       },
       "errors": [
@@ -65268,5 +65954,5 @@
       ]
     }
   ],
-  "total_count": 524
+  "total_count": 531
 }

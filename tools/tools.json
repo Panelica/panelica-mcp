@@ -1322,6 +1322,10 @@
             "ip_address_ids": {
               "type": "array",
               "description": "IP addresses to assign to user"
+            },
+            "language": {
+              "type": "string",
+              "description": "Change the account's interface language"
             }
           },
           "required": []
@@ -1512,6 +1516,10 @@
             "auto_username": {
               "type": "boolean",
               "description": "When true and the username is taken, the first free readable variant is used (blog → blog2); the response carries the name actually created"
+            },
+            "language": {
+              "type": "string",
+              "description": "The interface language the new account opens in — a code the panel offers (\"en\", \"en-GB\", \"tr\"; see GET /v1/languages)"
             }
           },
           "required": [
@@ -8665,6 +8673,55 @@
     }
   },
   {
+    "name": "panelica_docker_delete_v1_docker_stacks_backup_filename",
+    "description": "Removes a backup file\n\nHTTP: DELETE /v1/docker/stacks/backup/:filename\nCategory: Docker\nRequired scopes: docker:delete\nReturns: {status, success, code, message}\nWARNING: destructive — permanently removes the resource.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "filename": {
+          "type": "string",
+          "description": "Path parameter: filename"
+        }
+      },
+      "required": [
+        "filename"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Delete stack backup",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "DELETE",
+      "path": "/v1/docker/stacks/backup/:filename",
+      "category": "Docker",
+      "scopes": [
+        "docker:delete"
+      ],
+      "response": {
+        "data_type": "none",
+        "fields": [
+          {
+            "name": "success",
+            "type": "boolean"
+          },
+          {
+            "name": "code",
+            "type": "string"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  {
     "name": "panelica_docker_get_v1_docker_containers",
     "description": "Returns all containers (default: all=true)\n\nHTTP: GET /v1/docker/containers\nCategory: Docker\nRequired scopes: docker:read\nReturns: {status, data: array of {id, name, image, image_id, status, state, created, ports, mounts, networks, labels, restart_policy, … (+11 more)}, success}\nRead-only.",
     "inputSchema": {
@@ -9329,6 +9386,221 @@
     }
   },
   {
+    "name": "panelica_docker_get_v1_docker_stacks",
+    "description": "The Docker stacks on the server, with their containers, named volumes and mounted account directories. A key that is not ROOT sees only the stacks of the accounts it may see.\n\nHTTP: GET /v1/docker/stacks\nCategory: Docker\nRequired scopes: docker:read\nReturns: {status, data: array of {name, containers, volumes, networks, status, labels, binds}, success}\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "_limit": {
+          "type": "integer",
+          "description": "Keep only the first N items of the returned list (applied by this MCP server, not the panel). Use on large lists."
+        },
+        "_fields": {
+          "type": "string",
+          "description": "Comma-separated item fields to keep, e.g. \"id,domain_name,php_version\" — trims large items to what you need."
+        },
+        "_match": {
+          "type": "string",
+          "description": "Keep only items whose JSON contains this text (case-insensitive), e.g. a domain name or status."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "List stacks",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/docker/stacks",
+      "category": "Docker",
+      "scopes": [
+        "docker:read"
+      ],
+      "response": {
+        "data_type": "array",
+        "keys": [
+          "success"
+        ],
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "containers",
+            "type": "array"
+          },
+          {
+            "name": "volumes",
+            "type": "array"
+          },
+          {
+            "name": "networks",
+            "type": "array"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "description": "running, partial, stopped"
+          },
+          {
+            "name": "labels",
+            "type": "object"
+          },
+          {
+            "name": "binds",
+            "type": "array",
+            "description": "The host directories the stack's containers have mounted"
+          }
+        ]
+      },
+      "shaping": true
+    }
+  },
+  {
+    "name": "panelica_docker_get_v1_docker_stacks_backup_download_filename",
+    "description": "Streams the archive. The file stays on the server; downloading does not remove it.\n\nHTTP: GET /v1/docker/stacks/backup/download/:filename\nCategory: Docker\nRequired scopes: docker:read\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "filename": {
+          "type": "string",
+          "description": "Path parameter: filename"
+        }
+      },
+      "required": [
+        "filename"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Download stack backup",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/docker/stacks/backup/download/:filename",
+      "category": "Docker",
+      "scopes": [
+        "docker:read"
+      ]
+    }
+  },
+  {
+    "name": "panelica_docker_get_v1_docker_stacks_backups",
+    "description": "The stack archives this server holds, with what each one carries. A key that is not ROOT sees only the archives of the accounts it may see.\n\nHTTP: GET /v1/docker/stacks/backups\nCategory: Docker\nRequired scopes: docker:read\nReturns: {status, data: array of {filename, stack_name, size, created_at, contents}, success}\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "_limit": {
+          "type": "integer",
+          "description": "Keep only the first N items of the returned list (applied by this MCP server, not the panel). Use on large lists."
+        },
+        "_fields": {
+          "type": "string",
+          "description": "Comma-separated item fields to keep, e.g. \"id,domain_name,php_version\" — trims large items to what you need."
+        },
+        "_match": {
+          "type": "string",
+          "description": "Keep only items whose JSON contains this text (case-insensitive), e.g. a domain name or status."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "List stack backups",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/docker/stacks/backups",
+      "category": "Docker",
+      "scopes": [
+        "docker:read"
+      ],
+      "response": {
+        "data_type": "array",
+        "keys": [
+          "success"
+        ],
+        "fields": [
+          {
+            "name": "filename",
+            "type": "string"
+          },
+          {
+            "name": "stack_name",
+            "type": "string"
+          },
+          {
+            "name": "size",
+            "type": "integer"
+          },
+          {
+            "name": "created_at",
+            "type": "string"
+          },
+          {
+            "name": "contents",
+            "type": "object",
+            "description": "What the backup took (nil for an archive made before the panel recorded it)"
+          }
+        ]
+      },
+      "shaping": true
+    }
+  },
+  {
+    "name": "panelica_docker_get_v1_docker_stacks_jobs_id",
+    "description": "Progress of a backup or restore: status (running, done, error), phase, percent and, for a finished backup, the archive's name, path and what it holds. A finished job stays readable for an hour, and only for the key that started it.\n\nHTTP: GET /v1/docker/stacks/jobs/:id\nCategory: Docker\nRequired scopes: docker:read\nReturns: {status, data: any, success}\nRead-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID of the job"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Get stack job",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "GET",
+      "path": "/v1/docker/stacks/jobs/:id",
+      "category": "Docker",
+      "scopes": [
+        "docker:read"
+      ],
+      "response": {
+        "data_type": "any",
+        "keys": [
+          "success"
+        ]
+      }
+    }
+  },
+  {
     "name": "panelica_docker_get_v1_docker_templates",
     "description": "One-click app template catalogue (same catalogue the panel uses).\n\nHTTP: GET /v1/docker/templates\nCategory: Docker\nRequired scopes: docker:read\nReturns: {status, data: object {templates, total}, success}\nRead-only.",
     "inputSchema": {
@@ -9909,6 +10181,203 @@
           },
           {
             "name": "domain",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "panelica_docker_post_v1_docker_stacks_name_backup",
+    "description": "Starts a backup of the stack's containers, named volumes, mounted account directories and database dumps, and returns a job id. Poll GET /v1/docker/stacks/jobs/{id} for its progress; the archive is listed by GET /v1/docker/stacks/backups when it is done. The operator's storage limit and per-account retention apply exactly as in the panel.\n\nHTTP: POST /v1/docker/stacks/:name/backup\nCategory: Docker\nRequired scopes: docker:write\nReturns: {status, data: object {job_id, kind, target, status, phase, message, percent, filename, path, contents, error, started_at, … (+1 more)}}\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Path parameter: name"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Back up a stack",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/docker/stacks/:name/backup",
+      "category": "Docker",
+      "scopes": [
+        "docker:write"
+      ],
+      "response": {
+        "data_type": "object",
+        "fields": [
+          {
+            "name": "job_id",
+            "type": "string"
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "description": "backup | restore"
+          },
+          {
+            "name": "target",
+            "type": "string",
+            "description": "stack name for a backup, archive name for a restore"
+          },
+          {
+            "name": "status",
+            "type": "string"
+          },
+          {
+            "name": "phase",
+            "type": "string"
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "description": "The progress line the service last reported, in English — this is an API payload for scripts, not panel UI text"
+          },
+          {
+            "name": "percent",
+            "type": "integer"
+          },
+          {
+            "name": "filename",
+            "type": "string"
+          },
+          {
+            "name": "path",
+            "type": "string"
+          },
+          {
+            "name": "contents",
+            "type": "object"
+          },
+          {
+            "name": "error",
+            "type": "string"
+          },
+          {
+            "name": "started_at",
+            "type": "string"
+          },
+          {
+            "name": "finished_at",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "panelica_docker_post_v1_docker_stacks_restore_local",
+    "description": "Restores an archive this server already holds, named by filename, and returns a job id. owner_user_id is optional: the archive says whose stack it is, and an ADMIN or reseller key restoring a customer's archive does not have to repeat it.\n\nHTTP: POST /v1/docker/stacks/restore-local\nCategory: Docker\nRequired scopes: docker:write\nReturns: {status, data: object {job_id, kind, target, status, phase, message, percent, filename, path, contents, error, started_at, … (+1 more)}}\nMutating: changes server state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "description": "Request body (application/json)",
+          "properties": {
+            "filename": {
+              "type": "string",
+              "description": ""
+            },
+            "owner_user_id": {
+              "type": "string",
+              "description": "ID of the owner user"
+            }
+          },
+          "required": [
+            "filename"
+          ]
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "Restore a stack from an archive on the server",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "metadata": {
+      "method": "POST",
+      "path": "/v1/docker/stacks/restore-local",
+      "category": "Docker",
+      "scopes": [
+        "docker:write"
+      ],
+      "response": {
+        "data_type": "object",
+        "fields": [
+          {
+            "name": "job_id",
+            "type": "string"
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "description": "backup | restore"
+          },
+          {
+            "name": "target",
+            "type": "string",
+            "description": "stack name for a backup, archive name for a restore"
+          },
+          {
+            "name": "status",
+            "type": "string"
+          },
+          {
+            "name": "phase",
+            "type": "string"
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "description": "The progress line the service last reported, in English — this is an API payload for scripts, not panel UI text"
+          },
+          {
+            "name": "percent",
+            "type": "integer"
+          },
+          {
+            "name": "filename",
+            "type": "string"
+          },
+          {
+            "name": "path",
+            "type": "string"
+          },
+          {
+            "name": "contents",
+            "type": "object"
+          },
+          {
+            "name": "error",
+            "type": "string"
+          },
+          {
+            "name": "started_at",
+            "type": "string"
+          },
+          {
+            "name": "finished_at",
             "type": "string"
           }
         ]
